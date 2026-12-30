@@ -16,14 +16,25 @@
   .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; align-items: center; justify-content: center; }
   .verso { transform: rotateY(180deg); }
 
-  .moldura { width: 120px; height: 120px; filter: drop-shadow(0 0 4px rgba(243,183,34,.6)); }
-  #presente { width: 96px; height: 96px; object-fit: contain; animation: flutua 2s ease-in-out infinite; }
-  @keyframes flutua { 50% { transform: translateY(-6px) scale(1.08); } }
+  .moldura { width: 120px; height: 110px; overflow: visible; }
+  .brilho { transform-box: fill-box; transform-origin: center; animation: brilho 2.4s infinite steps(8); }
+  @keyframes brilho { 0%,100% { opacity: .15; transform: scale(.55); } 50% { opacity: 1; transform: scale(1.15); } }
+
+  /* Efeitos do presente: raios girando, halo e faíscas */
+  .raios { position: absolute; inset: 4px; border-radius: 50%;
+    background: repeating-conic-gradient(rgba(255,213,79,.55) 0 9deg, transparent 9deg 30deg);
+    -webkit-mask: radial-gradient(circle, #000 20%, transparent 70%); mask: radial-gradient(circle, #000 20%, transparent 70%);
+    animation: girar 9s linear infinite; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  .faisca { position: absolute; color: #fff5a8; font-size: 14px; animation: subir 1.8s ease-out infinite; }
+  @keyframes subir { from { opacity: 0; transform: translateY(14px) scale(.4); } 40% { opacity: 1; } to { opacity: 0; transform: translateY(-20px) scale(1); } }
+  #presente { width: 96px; height: 96px; object-fit: contain; position: relative; animation: flutua 2s ease-in-out infinite; }
+  @keyframes flutua { 0%,100% { transform: rotate(-7deg); } 50% { transform: translateY(-5px) rotate(7deg) scale(1.14); } }
 
   .titulo { font-size: 14px; font-weight: 700; color: #facc15; }
-  #nome { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #nome { font-size: 12px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #gift { font-size: 10px; color: #d8b4fe; }
-  #moedas { font-size: 11px; font-weight: 700; color: #ffd700; }
+  #moedas { font-size: 11px; font-weight: 400; color: #ffd54f; }
   #status { display: none; width: 160px; font-size: 10px; background: rgba(0,0,0,.75); padding: 3px; text-align: center; }
 </style>
 </head>
@@ -31,29 +42,38 @@
 <div id="card" class="vazio">
   <div class="palco"><div class="giro">
     <div class="face">
-      <svg class="moldura" viewBox="0 0 120 120">
+      <svg class="moldura" viewBox="0 0 100 92">
         <defs>
           <linearGradient id="ouro" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#fff6b0"/><stop offset=".45" stop-color="#f3b722"/>
-            <stop offset=".75" stop-color="#b67500"/><stop offset="1" stop-color="#ffdc5e"/>
+            <stop offset="0" stop-color="#fff4a3"/><stop offset=".52" stop-color="#f3b722"/><stop offset="1" stop-color="#a96d00"/>
           </linearGradient>
-          <clipPath id="redondo"><circle cx="60" cy="58" r="34"/></clipPath>
+          <linearGradient id="selo" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ff7a96"/><stop offset="1" stop-color="#d63b60"/>
+          </linearGradient>
+          <clipPath id="redondo"><circle cx="50" cy="51" r="27"/></clipPath>
         </defs>
-        <g fill="url(#ouro)" stroke="#7a4d00" stroke-width=".7">
-          <g><ellipse cx="41.8" cy="97.0" rx="4.2" ry="10" transform="rotate(-10 41.8 97.0)"/><ellipse cx="54.0" cy="100.6" rx="4.2" ry="10" transform="rotate(-27 54.0 100.6)"/><ellipse cx="53.3" cy="100.5" rx="4.2" ry="10" transform="rotate(-44 53.3 100.5)"/><ellipse cx="41.2" cy="96.6" rx="4.2" ry="10" transform="rotate(-61 41.2 96.6)"/><ellipse cx="30.7" cy="89.4" rx="4.2" ry="10" transform="rotate(-78 30.7 89.4)"/><ellipse cx="22.8" cy="79.5" rx="4.2" ry="10" transform="rotate(-95 22.8 79.5)"/></g>
-          <g transform="translate(120 0) scale(-1 1)"><ellipse cx="41.8" cy="97.0" rx="4.2" ry="10" transform="rotate(-10 41.8 97.0)"/><ellipse cx="54.0" cy="100.6" rx="4.2" ry="10" transform="rotate(-27 54.0 100.6)"/><ellipse cx="53.3" cy="100.5" rx="4.2" ry="10" transform="rotate(-44 53.3 100.5)"/><ellipse cx="41.2" cy="96.6" rx="4.2" ry="10" transform="rotate(-61 41.2 96.6)"/><ellipse cx="30.7" cy="89.4" rx="4.2" ry="10" transform="rotate(-78 30.7 89.4)"/><ellipse cx="22.8" cy="79.5" rx="4.2" ry="10" transform="rotate(-95 22.8 79.5)"/></g>
+        <g><path d="M46 72 C32 70,20 62,10 49 C18 53,24 54,29 54 C22 50,18 45,16 40 C27 47,37 54,47 66 Z" fill="url(#ouro)" opacity=".92"/>
+          <path d="M46 77 C35 77,24 74,13 67 C20 67,27 67,32 69 C27 65,22 62,19 58 C28 61,36 66,45 72 Z" fill="url(#ouro)"/>
+          <path d="M46 80 C37 81,29 79,21 74 C29 75,36 75,43 76 Z" fill="#ffe680"/></g>
+        <g transform="translate(100 0) scale(-1 1)"><path d="M46 72 C32 70,20 62,10 49 C18 53,24 54,29 54 C22 50,18 45,16 40 C27 47,37 54,47 66 Z" fill="url(#ouro)" opacity=".92"/>
+          <path d="M46 77 C35 77,24 74,13 67 C20 67,27 67,32 69 C27 65,22 62,19 58 C28 61,36 66,45 72 Z" fill="url(#ouro)"/>
+          <path d="M46 80 C37 81,29 79,21 74 C29 75,36 75,43 76 Z" fill="#ffe680"/></g>
+        <circle cx="50" cy="51" r="27" fill="#555"/>
+        <image id="foto" x="23" y="24" width="54" height="54" preserveAspectRatio="xMidYMid slice" clip-path="url(#redondo)"/>
+        <circle cx="50" cy="51" r="28.5" fill="none" stroke="url(#ouro)" stroke-width="4"/>
+        <circle class="perolas" cx="50" cy="51" r="32.6" fill="none" stroke="#ffe680" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="0 5.12"/>
+        <g fill="#ff7a96" stroke="#fff4a3" stroke-width=".9">
+          <path d="M21.5 47.5 L24.5 51 L21.5 54.5 L18.5 51Z"/><path d="M78.5 47.5 L81.5 51 L78.5 54.5 L75.5 51Z"/>
         </g>
-        <image id="foto" x="26" y="24" width="68" height="68" preserveAspectRatio="xMidYMid slice" clip-path="url(#redondo)"/>
-        <circle cx="60" cy="58" r="37.5" fill="none" stroke="url(#ouro)" stroke-width="7"/>
-        <circle cx="60" cy="58" r="41.3" fill="none" stroke="#7a4d00" stroke-width="1"/>
-        <circle cx="60" cy="58" r="34" fill="none" stroke="#fff3a6" stroke-width="1"/>
-        <path d="M42 22 L40 8 L51 14 L60 2 L69 14 L80 8 L78 22 Q60 15 42 22Z" fill="url(#ouro)" stroke="#7a4d00"/>
-        <circle cx="60" cy="14" r="3.2" fill="#7c5cff" stroke="#fff" stroke-width=".8"/>
-        <circle cx="60" cy="97" r="13" fill="#5b3fc4" stroke="url(#ouro)" stroke-width="4"/>
-        <text x="60" y="97.5" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="#fff" font-family="Arial">1</text>
+        <path d="M39 22 L36 11 L43.5 15.5 L50 4 L56.5 15.5 L64 11 L61 22 Q50 19 39 22Z" fill="url(#ouro)" stroke="#fff9f9" stroke-opacity=".75" stroke-width=".6" stroke-linejoin="round"/>
+        <circle cx="36" cy="10" r="1.6" fill="#fff4a3"/><circle cx="50" cy="3.4" r="1.9" fill="#fff"/><circle cx="64" cy="10" r="1.6" fill="#fff4a3"/>
+        <path d="M50 13 L52.6 17 L50 20 L47.4 17Z" fill="#ff7a96" stroke="#fff" stroke-width=".5"/>
+        <path d="M50 87 C41 82,37.5 76,41.5 72 C44.5 69,48.2 70.5,50 73 C51.8 70.5,55.5 69,58.5 72 C62.5 76,59 82,50 87Z" fill="url(#selo)" stroke="url(#ouro)" stroke-width="1.9"/>
+        <text x="50" y="78.6" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="700" fill="#fff" font-family="Segoe UI,Arial">1</text>
+        <polygon class="brilho" style="animation-delay:0s" points="33,16 33.66,13.66 36,13 33.66,12.34 33,10 32.34,12.34 30,13 32.34,13.66" fill="#fff5a8"/><polygon class="brilho" style="animation-delay:0.4s" points="69,14 69.66,11.66 72,11 69.66,10.34 69,8 68.34,10.34 66,11 68.34,11.66" fill="#fff5a8"/><polygon class="brilho" style="animation-delay:0.8s" points="14,35.2 14.704,32.704 17.2,32 14.704,31.296 14,28.8 13.296,31.296 10.8,32 13.296,32.704" fill="#fff5a8"/><polygon class="brilho" style="animation-delay:1.2s" points="87,37.2 87.704,34.704 90.2,34 87.704,33.296 87,30.8 86.296,33.296 83.8,34 86.296,34.704" fill="#fff5a8"/><polygon class="brilho" style="animation-delay:1.6s" points="12,79.6 12.572,77.572 14.6,77 12.572,76.428 12,74.4 11.428,76.428 9.4,77 11.428,77.572" fill="#fff5a8"/><polygon class="brilho" style="animation-delay:2s" points="88,79.6 88.572,77.572 90.6,77 88.572,76.428 88,74.4 87.428,76.428 85.4,77 87.428,77.572" fill="#fff5a8"/>
       </svg>
     </div>
-    <div class="face verso"><img id="presente" alt=""></div>
+    <div class="face verso"><div class="raios"></div><img id="presente" alt=""><span class="faisca" style="left:14px;top:66px">✦</span><span class="faisca" style="right:14px;top:40px;animation-delay:.6s">✦</span><span class="faisca" style="left:28px;top:22px;animation-delay:1.2s">✦</span></div>
   </div></div>
   <div class="titulo">BIG GIFTER</div>
   <div id="nome"></div>
@@ -70,6 +90,11 @@
     `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><text x="48" y="52" text-anchor="middle" dominant-baseline="central" font-size="64">${t}</text></svg>`);
   let maior = 0;
 
+  // Opcional: se você tiver um GIF/WebP animado de um presente, envie para o
+  // repositório e anote aqui. Exemplo:  "Rose": "rosa.webp",
+  const ANIMACOES = {
+  };
+
   $("card").addEventListener("animationend", e => {
     if (e.animationName === "entrada") $("card").classList.remove("entrar");
   });
@@ -81,7 +106,7 @@
     if (!(valor > maior)) return;              // só troca se for mais valioso
     maior = valor;
     $("foto").setAttribute("href", d.profilePictureUrl || svg("👤"));
-    $("presente").src = d.giftPictureUrl || svg("🎁");
+    $("presente").src = ANIMACOES[d.giftName] || d.giftPictureUrl || svg("🎁");
     $("nome").textContent = d.nickname || d.uniqueId || "";
     $("gift").textContent = d.giftName || "";
     $("moedas").textContent = "🪙 " + valor.toLocaleString("pt-BR");
