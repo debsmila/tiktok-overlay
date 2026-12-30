@@ -32,9 +32,11 @@
   @keyframes flutua { 0%,100% { transform: rotate(-7deg); } 50% { transform: translateY(-5px) rotate(7deg) scale(1.14); } }
 
   .titulo { position: relative; line-height: 1.1; font-size: 14px; font-weight: 700; color: #facc15; }
-  #nome { font-size: 12px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: -6px 0; padding: 6px 8px; }
-  #gift { line-height: 1.1; font-size: 10px; color: #d8b4fe; }
-  #moedas { margin-top: 4px; line-height: 1.15; font-size: 11px; font-weight: 400; color: #ffd54f; }
+  #nome { font-size: 12px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: -1px 0 -3px; padding: 6px 8px; }
+  #gift { margin-top: 3px; line-height: 1.1; font-size: 10px; color: #d8b4fe; }
+  #moedas { margin-top: 6px; line-height: 1.15; font-size: 12.5px; font-weight: 400; color: #ffd54f; }
+  #moedas { display: flex; justify-content: center; align-items: center; gap: 3px; }
+  .moeda { font-size: 6.5px; line-height: 1; position: relative; top: -0.5px; }
   #status { display: none; width: 160px; font-size: 10px; background: rgba(0,0,0,.75); padding: 3px; text-align: center; }
 </style>
 </head>
@@ -109,7 +111,7 @@
     $("presente").src = ANIMACOES[d.giftName] || d.giftPictureUrl || svg("🎁");
     $("nome").textContent = d.nickname || d.uniqueId || "";
     $("gift").textContent = d.giftName || "";
-    $("moedas").textContent = "🪙 " + valor.toLocaleString("pt-BR");
+    $("moedas").innerHTML = `<span class="moeda">🪙</span> ${valor.toLocaleString("pt-BR")}`;
     const card = $("card");
     card.classList.remove("vazio", "entrar");
     void card.offsetWidth;
