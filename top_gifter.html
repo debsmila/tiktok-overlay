@@ -10,15 +10,13 @@
   @keyframes entrada { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
 
   /* Flip: alterna entre a foto de quem enviou e o presente */
-  .palco { width: 110px; height: 110px; margin: 0 auto 4px; perspective: 600px; }
+  .palco { width: 120px; height: 120px; margin: 0 auto 4px; perspective: 600px; }
   .giro { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: flip 7s ease-in-out infinite; }
   @keyframes flip { 0%, 42% { transform: rotateY(0); } 50%, 92% { transform: rotateY(180deg); } 100% { transform: rotateY(360deg); } }
   .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; align-items: center; justify-content: center; }
   .verso { transform: rotateY(180deg); }
 
-  .moldura { width: 90px; height: 90px; border-radius: 50%; padding: 5px; background: linear-gradient(135deg,#fff4a3,#f3b722 52%,#a96d00); box-shadow: 0 0 10px rgba(243,183,34,.55); }
-  .moldura img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; background: #555; }
-  .coroa { position: absolute; top: -3px; left: 0; right: 0; font-size: 22px; color: #ffd54f; }
+  .moldura { width: 120px; height: 120px; filter: drop-shadow(0 0 4px rgba(243,183,34,.6)); }
   #presente { width: 96px; height: 96px; object-fit: contain; animation: flutua 2s ease-in-out infinite; }
   @keyframes flutua { 50% { transform: translateY(-6px) scale(1.08); } }
 
@@ -32,7 +30,29 @@
 <body>
 <div id="card" class="vazio">
   <div class="palco"><div class="giro">
-    <div class="face"><div class="moldura"><img id="foto" alt=""></div><div class="coroa">♛</div></div>
+    <div class="face">
+      <svg class="moldura" viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="ouro" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff6b0"/><stop offset=".45" stop-color="#f3b722"/>
+            <stop offset=".75" stop-color="#b67500"/><stop offset="1" stop-color="#ffdc5e"/>
+          </linearGradient>
+          <clipPath id="redondo"><circle cx="60" cy="58" r="34"/></clipPath>
+        </defs>
+        <g fill="url(#ouro)" stroke="#7a4d00" stroke-width=".7">
+          <g><ellipse cx="41.8" cy="97.0" rx="4.2" ry="10" transform="rotate(-10 41.8 97.0)"/><ellipse cx="54.0" cy="100.6" rx="4.2" ry="10" transform="rotate(-27 54.0 100.6)"/><ellipse cx="53.3" cy="100.5" rx="4.2" ry="10" transform="rotate(-44 53.3 100.5)"/><ellipse cx="41.2" cy="96.6" rx="4.2" ry="10" transform="rotate(-61 41.2 96.6)"/><ellipse cx="30.7" cy="89.4" rx="4.2" ry="10" transform="rotate(-78 30.7 89.4)"/><ellipse cx="22.8" cy="79.5" rx="4.2" ry="10" transform="rotate(-95 22.8 79.5)"/></g>
+          <g transform="translate(120 0) scale(-1 1)"><ellipse cx="41.8" cy="97.0" rx="4.2" ry="10" transform="rotate(-10 41.8 97.0)"/><ellipse cx="54.0" cy="100.6" rx="4.2" ry="10" transform="rotate(-27 54.0 100.6)"/><ellipse cx="53.3" cy="100.5" rx="4.2" ry="10" transform="rotate(-44 53.3 100.5)"/><ellipse cx="41.2" cy="96.6" rx="4.2" ry="10" transform="rotate(-61 41.2 96.6)"/><ellipse cx="30.7" cy="89.4" rx="4.2" ry="10" transform="rotate(-78 30.7 89.4)"/><ellipse cx="22.8" cy="79.5" rx="4.2" ry="10" transform="rotate(-95 22.8 79.5)"/></g>
+        </g>
+        <image id="foto" x="26" y="24" width="68" height="68" preserveAspectRatio="xMidYMid slice" clip-path="url(#redondo)"/>
+        <circle cx="60" cy="58" r="37.5" fill="none" stroke="url(#ouro)" stroke-width="7"/>
+        <circle cx="60" cy="58" r="41.3" fill="none" stroke="#7a4d00" stroke-width="1"/>
+        <circle cx="60" cy="58" r="34" fill="none" stroke="#fff3a6" stroke-width="1"/>
+        <path d="M42 22 L40 8 L51 14 L60 2 L69 14 L80 8 L78 22 Q60 15 42 22Z" fill="url(#ouro)" stroke="#7a4d00"/>
+        <circle cx="60" cy="14" r="3.2" fill="#7c5cff" stroke="#fff" stroke-width=".8"/>
+        <circle cx="60" cy="97" r="13" fill="#5b3fc4" stroke="url(#ouro)" stroke-width="4"/>
+        <text x="60" y="97.5" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="#fff" font-family="Arial">1</text>
+      </svg>
+    </div>
     <div class="face verso"><img id="presente" alt=""></div>
   </div></div>
   <div class="titulo">BIG GIFTER</div>
@@ -53,14 +73,14 @@
   $("card").addEventListener("animationend", e => {
     if (e.animationName === "entrada") $("card").classList.remove("entrar");
   });
-  $("foto").onerror = () => { $("foto").onerror = null; $("foto").src = svg("👤"); };
+  $("foto").addEventListener("error", () => $("foto").setAttribute("href", svg("👤")), { once: true });
   $("presente").onerror = () => { $("presente").onerror = null; $("presente").src = svg("🎁"); };
 
   function presentear(d) {
     const valor = Number(d.diamondCount || 0); // valor de UM presente
     if (!(valor > maior)) return;              // só troca se for mais valioso
     maior = valor;
-    $("foto").src = d.profilePictureUrl || svg("👤");
+    $("foto").setAttribute("href", d.profilePictureUrl || svg("👤"));
     $("presente").src = d.giftPictureUrl || svg("🎁");
     $("nome").textContent = d.nickname || d.uniqueId || "";
     $("gift").textContent = d.giftName || "";
