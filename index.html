@@ -37,14 +37,12 @@
 
   /* Animação de pulsação discreta com a cor da moldura */
   .card.pulse-anim {
-    animation: heartbeat 0.48s ease-out;
+    animation: heartbeat 1s ease-in-out;
   }
 
   @keyframes heartbeat {
-    0%   { transform: scale(1); }
-    30%  { transform: scale(1.05); }
-    62%  { transform: scale(0.99); }
-    100% { transform: scale(1); }
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.035); }
   }
 
   /* Entrada: desliza da direita, cresce e assenta */
@@ -250,14 +248,13 @@
     slot.foto.addEventListener("error", () => slot.foto.setAttribute("href", FOTO_PADRAO));
     card.addEventListener("animationend", e => {
       if (e.animationName === "entrada") card.classList.remove("entrar");
+      if (e.animationName === "heartbeat") card.classList.remove("pulse-anim");
     });
     return slot;
   });
 
   function acionarPulso(card) {
-    if (card.classList.contains("entrar")) return;
-    card.classList.remove("pulse-anim");
-    void card.offsetWidth;
+    if (card.classList.contains("entrar") || card.classList.contains("pulse-anim")) return;
     card.classList.add("pulse-anim");
   }
 
