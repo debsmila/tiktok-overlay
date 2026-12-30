@@ -41,10 +41,21 @@
   }
 
   @keyframes heartbeat {
-    0%   { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
-    30%  { transform: scale(1.05); filter: drop-shadow(0 0 5px var(--pulse-color)); }
-    62%  { transform: scale(0.99); filter: drop-shadow(0 0 2px var(--pulse-color)); }
-    100% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
+    0%   { transform: scale(1); }
+    30%  { transform: scale(1.05); }
+    62%  { transform: scale(0.99); }
+    100% { transform: scale(1); }
+  }
+
+  /* Entrada: desliza da direita, cresce e assenta */
+  .card.entrar {
+    animation: entrada 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes entrada {
+    0%   { opacity: 0; transform: translateX(36px) scale(0.6); }
+    65%  { opacity: 1; transform: translateX(-4px) scale(1.07); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
   }
 
   .frame-box {
@@ -66,7 +77,7 @@
   .sparkle {
     transform-box: fill-box;
     transform-origin: center;
-    animation: sparkle-glow 2.4s infinite ease-in-out;
+    animation: sparkle-glow 2.4s infinite steps(8);
   }
   .sp-1 { animation-delay: 0.0s; }
   .sp-2 { animation-delay: 0.3s; }
@@ -79,8 +90,14 @@
 
   @keyframes sparkle-glow {
     0%, 100% { opacity: 0.15; transform: scale(0.55); }
-    50% { opacity: 0.98; transform: scale(1.15); filter: drop-shadow(0 0 2.5px #fff); }
+    50% { opacity: 0.98; transform: scale(1.15); }
   }
+
+  /* Aviso de conexão: só aparece com ?debug=1 no link */
+  #status { display: none; width: 128px; font-size: 10px; color: #fff; background: rgba(0,0,0,.75); padding: 3px; text-align: center; }
+
+  /* posição sem ninguém fica invisível */
+  .card.vazio { display: none; }
 
   .nome {
     margin-top: -4px;
@@ -121,10 +138,11 @@
 <body>
 
 <div id="ranking"></div>
+<div id="status"></div>
 
 <script>
-  // Mude para false quando quiser usar apenas curtidas reais da live
-  const MODO_TESTE = true;
+  // ?debug=1 no fim do link mostra o status da conexão
+  const DEBUG = new URLSearchParams(location.search).has("debug");
 
   const likers = {};
 
@@ -139,8 +157,7 @@
     const gId = `grad-${rank}`;
     const bId = `badge-${rank}`;
     const clipId = `clip-${rank}`;
-    const fallback = "https://via.placeholder.com/80";
-    const avatarSrc = u.avatar || fallback;
+    const avatarSrc = FOTO_PADRAO;
 
     return `
       <svg class="frame-svg" viewBox="0 0 100 92" xmlns="http://www.w3.org/2000/svg">
@@ -205,10 +222,6 @@
         <polygon points="65,14 65.7,12.5 67.2,12.2 65.7,11.9 65,10.4 64.3,11.9 62.8,12.2 64.3,12.5" fill="${c.sparkle}" class="sparkle sp-2"/>
         <polygon points="19,34 19.8,32.3 21.5,32 19.8,31.7 19,30 18.2,31.7 16.5,32 18.2,32.3" fill="${c.sparkle}" class="sparkle sp-3"/>
         <polygon points="81,35 81.8,33.3 83.5,33 81.8,32.7 81,31 80.2,32.7 78.5,33 80.2,33.3" fill="${c.sparkle}" class="sparkle sp-4"/>
-        <polygon points="16,58 16.7,56.6 18.1,56.3 16.7,56.0 16,54.6 15.3,56.0 13.9,56.3 15.3,56.6" fill="${c.sparkle}" class="sparkle sp-5"/>
-        <polygon points="84,59 84.7,57.6 86.1,57.3 84.7,57.0 84,55.6 83.3,57.0 81.9,57.3 83.3,57.6" fill="${c.sparkle}" class="sparkle sp-6"/>
-        <polygon points="24,74 24.7,72.6 26.1,72.3 24.7,72.0 24,70.6 23.3,72.0 21.9,72.3 23.3,72.6" fill="${c.sparkle}" class="sparkle sp-7"/>
-        <polygon points="76,74 76.7,72.6 78.1,72.3 76.7,72.0 76,70.6 75.3,72.0 73.9,72.3 75.3,72.6" fill="${c.sparkle}" class="sparkle sp-8"/>
       </svg>
     `;
   }
@@ -217,13 +230,35 @@
     return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   }
 
-  function acionarPulso(uniqueId) {
-    const cardEl = document.getElementById(`card-${uniqueId}`);
-    if (cardEl) {
-      cardEl.classList.remove("pulse-anim");
-      void cardEl.offsetWidth;
-      cardEl.classList.add("pulse-anim");
-    }
+  const FOTO_PADRAO = "data:image/svg+xml," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#555"/><circle cx="40" cy="32" r="14" fill="#ddd"/><ellipse cx="40" cy="70" rx="26" ry="20" fill="#ddd"/></svg>'
+  );
+
+  // Os 3 cards são criados uma única vez; depois só muda foto, nome e número
+  const slots = [1, 2, 3].map(rank => {
+    const card = document.createElement("div");
+    card.className = `card rank-${rank} vazio`;
+    card.innerHTML = `<div class="frame-box">${criarCardSVG({}, rank)}</div><div class="nome"></div><div class="likes"></div>`;
+    document.getElementById("ranking").appendChild(card);
+    const slot = {
+      card,
+      foto: card.querySelector("image"),
+      nome: card.querySelector(".nome"),
+      likes: card.querySelector(".likes"),
+      id: null, avatar: null, total: 0
+    };
+    slot.foto.addEventListener("error", () => slot.foto.setAttribute("href", FOTO_PADRAO));
+    card.addEventListener("animationend", e => {
+      if (e.animationName === "entrada") card.classList.remove("entrar");
+    });
+    return slot;
+  });
+
+  function acionarPulso(card) {
+    if (card.classList.contains("entrar")) return;
+    card.classList.remove("pulse-anim");
+    void card.offsetWidth;
+    card.classList.add("pulse-anim");
   }
 
   function atualizarTela() {
@@ -231,59 +266,77 @@
       .sort((a, b) => b.likes - a.likes)
       .slice(0, 3);
 
-    const container = document.getElementById("ranking");
-    container.innerHTML = top3.map((u, i) => `
-      <div class="card rank-${i + 1}" id="card-${u.uniqueId}">
-        <div class="frame-box">
-          ${criarCardSVG(u, i + 1)}
-        </div>
-        <div class="nome">${u.nickname}</div>
-        <div class="likes">${formatarNumero(u.likes)}</div>
-      </div>
-    `).join("");
+    slots.forEach((slot, i) => {
+      const u = top3[i];
+      const estavaVazio = slot.card.classList.contains("vazio");
+      slot.card.classList.toggle("vazio", !u);
+      if (!u) return;
+      if (estavaVazio) slot.card.classList.add("entrar");
+      const mudou = slot.id !== u.uniqueId || slot.total !== u.likes || slot.nome.textContent !== u.nickname;
+      if (slot.avatar !== u.avatar) {
+        slot.foto.setAttribute("href", u.avatar || FOTO_PADRAO);
+        slot.avatar = u.avatar;
+      }
+      if (mudou) {
+        slot.id = u.uniqueId;
+        slot.total = u.likes;
+        slot.nome.textContent = u.nickname;
+        slot.likes.textContent = formatarNumero(u.likes);
+        acionarPulso(slot.card);
+      }
+    });
+  }
+
+  // Junta as curtidas e redesenha no máximo 2 vezes por segundo
+  let agendado = false;
+  function agendarTela() {
+    if (agendado) return;
+    agendado = true;
+    setTimeout(() => { agendado = false; atualizarTela(); }, 500);
+  }
+
+  let curtidasRecebidas = 0;
+  function status(texto) {
+    if (!DEBUG) return;
+    const el = document.getElementById("status");
+    el.style.display = "block";
+    el.textContent = `${texto} | likes: ${curtidasRecebidas}`;
   }
 
   function conectar() {
-    const ws = new WebSocket("ws://localhost:21213/");
+    status("conectando...");
+    let ws;
+    try {
+      ws = new WebSocket("ws://localhost:21213/");
+    } catch (e) {
+      status("bloqueado pelo navegador");
+      return;
+    }
+    ws.onopen = () => status("TikFinity conectado");
     ws.onmessage = (event) => {
       try {
         const msg = JSON.parse(event.data);
-        if (msg.event === "like") {
-          const d = msg.data || {};
-          const id = d.uniqueId;
-          const delta = Number(d.likeCount || 1);
-          if (!id || delta <= 0) return;
+        if (msg.event !== "like") return;
+        const d = msg.data || {};
+        const id = d.uniqueId;
+        const delta = Number(d.likeCount || 1);
+        if (!id || !(delta > 0)) return;
 
-          if (!likers[id]) {
-            likers[id] = {
-              uniqueId: id,
-              nickname: d.nickname || id,
-              avatar: d.profilePictureUrl || "",
-              likes: 0
-            };
-          }
-          likers[id].likes += delta;
-          atualizarTela();
-          acionarPulso(id);
+        if (!likers[id]) {
+          likers[id] = { uniqueId: id, nickname: id, avatar: "", likes: 0 };
         }
+        likers[id].nickname = d.nickname || likers[id].nickname;
+        likers[id].avatar = d.profilePictureUrl || likers[id].avatar;
+        likers[id].likes += delta;
+        curtidasRecebidas += delta;
+        status("TikFinity conectado");
+        agendarTela();
       } catch (e) {}
     };
-    ws.onclose = () => setTimeout(conectar, 3000);
-  }
-
-  if (MODO_TESTE) {
-    likers["teste1"] = { uniqueId: "teste1", nickname: "caio", avatar: "https://i.pravatar.cc/100?img=11", likes: 21297 };
-    likers["teste2"] = { uniqueId: "teste2", nickname: "Marcelinh...", avatar: "https://i.pravatar.cc/100?img=5", likes: 15056 };
-    likers["teste3"] = { uniqueId: "teste3", nickname: "anna_cl23...", avatar: "https://i.pravatar.cc/100?img=9", likes: 14944 };
-    atualizarTela();
-
-    document.addEventListener("click", () => {
-      acionarPulso("teste1");
-      setTimeout(() => acionarPulso("teste2"), 150);
-      setTimeout(() => acionarPulso("teste3"), 300);
-    });
-  } else {
-    atualizarTela();
+    ws.onclose = () => {
+      status("sem conexão com o TikFinity");
+      setTimeout(conectar, 3000);
+    };
   }
 
   conectar();
