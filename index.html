@@ -339,7 +339,27 @@
     };
   }
 
-  conectar();
+  // ?simular=1 gera curtidas falsas para testar fora da live (não conecta ao TikFinity).
+  // &fundo=1 escurece o fundo para ver no navegador.
+  function simular() {
+    const curtir = (n, q) => {
+      const id = "teste" + n;
+      if (!likers[id]) likers[id] = { uniqueId: id, nickname: "TESTE " + n, avatar: "", likes: 0 };
+      likers[id].likes += q;
+      agendarTela();
+    };
+    setTimeout(() => curtir(1, 30), 1000);
+    setTimeout(() => curtir(2, 20), 3000);
+    setTimeout(() => curtir(3, 10), 5000);
+    setTimeout(() => setInterval(() => {
+      curtir(1 + Math.floor(Math.random() * 3), 1 + Math.floor(Math.random() * 15));
+    }, 1500), 6000);
+  }
+
+  const params = new URLSearchParams(location.search);
+  if (params.has("fundo")) document.body.style.background = "#222";
+  if (params.has("simular")) simular();
+  else conectar();
 </script>
 </body>
 </html>
